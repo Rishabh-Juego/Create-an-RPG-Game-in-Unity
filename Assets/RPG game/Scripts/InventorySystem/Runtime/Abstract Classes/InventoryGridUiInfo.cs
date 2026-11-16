@@ -11,7 +11,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
     {
 #region Variables
         protected InventoryType inventorySpecificType;
-        protected IInventorySlotInfo[] slotDataArray;
+        protected List<IInventorySlotInfo> slotDataItems;
         protected int totSlotsCount;
         protected Dictionary<int, IInventorySlotInfo> slotDataDictionary = new Dictionary<int, IInventorySlotInfo>();
 #endregion Variables
@@ -19,34 +19,42 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 #region Properties
         public InventoryType InventorySpecificType => inventorySpecificType;
         public int TotSlotsCount => totSlotsCount;
+        public abstract IInventorySlotInfo CreateSlotInstance();
 #endregion Properties
         
 #region GenericMethods
-        public IInventorySlotInfo[] GetAllSlotData()
+        public List<IInventorySlotInfo> GetAllSlotData()
         {
-            return slotDataArray;
+            return slotDataItems;
         }
 
         public virtual void InitializeData(int slotsCount, So_InventoryItem defaultOrNullItem)
         {
 	        totSlotsCount = slotsCount;
 	        inventorySpecificType = defaultOrNullItem.InventorySpecificType;
-            slotDataArray = new IInventorySlotInfo[slotsCount];
+            slotDataItems = new List<IInventorySlotInfo>(slotsCount);
+            IInventorySlotInfo tempSlot;
             for(int i=0; i < slotsCount; i++)
             {
-                slotDataArray[i].Initialize(i, defaultOrNullItem);
-                slotDataDictionary[i] = slotDataArray[i];
+	            tempSlot = CreateSlotInstance();
+	            slotDataItems.Add(tempSlot);
+	            tempSlot.Initialize(i, defaultOrNullItem);
+                slotDataDictionary[i] = slotDataItems[i];
             }
         }
         
         public void UpdateSlotData(int index, So_InventoryItem itemSo, int count)
         {
-	        slotDataArray[index].UpdateSlotData(itemSo, count);
+	        slotDataItems[index].UpdateSlotData(itemSo, count);
+	        if (count <= 0)
+	        {
+		        slotDataItems[index].ClearSlot();
+	        }
         }
 
         public void ClearInventory()
         {
-	        foreach(var slot in slotDataArray)
+	        foreach(var slot in slotDataItems)
 	        {
 		        slot.ClearSlot();
 	        }
@@ -56,13 +64,13 @@ namespace TGL.RPG.Items.InventorySystem.Samples
         {
 	        totSlotsCount = 0;
 	        inventorySpecificType = InventoryType.Undefined;
-	        int slotsCount = slotDataArray.Length;
-	        for(int i=0; i < slotsCount; i++)
+	        int slotsCount = slotDataItems.Count;
+	        for(int index=0; index < slotsCount; index++)
 	        {
-		        slotDataArray[i].ClearSlot();
+		        slotDataItems[index].ClearSlot();
 	        }
 	        slotDataDictionary = new Dictionary<int, IInventorySlotInfo>();
-	        slotDataArray = null;
+	        slotDataItems = null;
         }
 #endregion GenericMethods
 
@@ -72,7 +80,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
         public int GetTotalItemCount(So_InventoryItem itemSo)
         {
             int totalCount = 0;
-            foreach(var slot in slotDataArray)
+            foreach(var slot in slotDataItems)
             {
                 if (slot.HasItem(itemSo))
                 {
@@ -84,13 +92,13 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 
         public bool HasEmptySlot()
         {
-            return slotDataArray.Any(x => x.IsEmpty);
+            return slotDataItems.Any(x => x.IsEmpty);
         }
 
         public bool HasEmptySlot(out int emptySlotCount)
         {
             emptySlotCount = 0;
-            foreach(var slot in slotDataArray)
+            foreach(var slot in slotDataItems)
             {
                 if (slot.IsEmpty)
                 {
@@ -99,13 +107,22 @@ namespace TGL.RPG.Items.InventorySystem.Samples
             }
             return emptySlotCount > 0;
         }
+
+        public IInventorySlotInfo GetSlotAtIndex(int index)
+        {
+	        if (index >= 0 && index < slotDataDictionary.Count)
+	        {
+		        return slotDataDictionary[index];
+	        }
+	        return null;
+        }
 #endregion InventoryInfoQueries
 
 #region InventoryActionQueries
         public virtual bool CanStackItemInAnyExistingSlot(So_InventoryItem itemSo, int itemCount)
         {
             bool canStack = false;
-            foreach (var slot in slotDataArray)
+            foreach (var slot in slotDataItems)
             {
                 if (slot.HasItem(itemSo) && slot.IsStackable && !slot.IsFull && slot.CurrentStackCount + itemCount <= slot.MaxSlotStackCount)
                 {
@@ -120,7 +137,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
         {
             bool canStack = false;
             int itemCountLeft = itemCount;
-            foreach (var slot in slotDataArray)
+            foreach (var slot in slotDataItems)
             {
                 if (slot.HasItem(itemSo) && slot.IsStackable && !slot.IsFull)
                 {
@@ -146,7 +163,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
             int itemCountLeft = itemCount;
             int availableSpaceCount = 0;
             bool stackableSpaceFound = false;
-            foreach (var slot in slotDataArray)
+            foreach (var slot in slotDataItems)
             {
                 if (slot.HasItem(itemSo) && slot.IsStackable && !slot.IsFull)
                 {
@@ -180,7 +197,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
         public bool CanRemoveItemsFromAnyExistingSlot(So_InventoryItem itemSo, int itemCount)
         {
 	        bool canRemove = false;
-	        foreach (var slot in slotDataArray)
+	        foreach (var slot in slotDataItems)
 	        {
 		        if (slot.HasItem(itemSo) && slot.CurrentStackCount > itemCount)
 		        {
@@ -195,7 +212,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 	        int itemCountLeft = itemCount;
 	        bool canRemove = false;
 	        
-	        foreach (var slot in slotDataArray)
+	        foreach (var slot in slotDataItems)
 	        {
 		        if (slot.HasItem(itemSo))
 		        {
@@ -225,22 +242,22 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 	        }
 	        
             // add the item in first slot with same item and available space
-            for(int i=0; i<slotDataArray.Length; i++)
+            for(int index=0; index<slotDataItems.Count; index++)
             {
-                if(slotDataArray[i].HasItem(itemSo) && slotDataArray[i].IsStackable && !slotDataArray[i].IsFull)
+                if(slotDataItems[index].HasItem(itemSo) && slotDataItems[index].IsStackable && !slotDataItems[index].IsFull)
                 {
-                    slotDataArray[i].UpdateSlotData(itemSo, slotDataArray[i].CurrentStackCount + 1);
+                    slotDataItems[index].UpdateSlotData(itemSo, slotDataItems[index].CurrentStackCount + 1);
                     addedInInventory = true;
                     break;
                 }
             }
             
             // if not found, add in first empty slot
-            for (int i = 0; i < slotDataArray.Length; i++)
+            for (int index = 0; index < slotDataItems.Count; index++)
             {
-                if (slotDataArray[i].IsEmpty)
+                if (slotDataItems[index].IsEmpty)
                 {
-                    slotDataArray[i].UpdateSlotData(itemSo, 1);
+                    slotDataItems[index].UpdateSlotData(itemSo, 1);
                     addedInInventory = true;
                     break;
                 }
@@ -265,21 +282,21 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 	        }
 	        
 	        // add the item in exiting slots with same item and available space
-	        for(int i=0; i<slotDataArray.Length; i++)
+	        for(int index=0; index<slotDataItems.Count; index++)
 	        {
-		        if(slotDataArray[i].HasItem(itemSo) && slotDataArray[i].IsStackable && !slotDataArray[i].IsFull)
+		        if(slotDataItems[index].HasItem(itemSo) && slotDataItems[index].IsStackable && !slotDataItems[index].IsFull)
 		        {
-			        if (slotDataArray[i].CurrentStackCount + quantity <= slotDataArray[i].MaxSlotStackCount)
+			        if (slotDataItems[index].CurrentStackCount + quantity <= slotDataItems[index].MaxSlotStackCount)
 			        {
-						slotDataArray[i].UpdateSlotData(itemSo, slotDataArray[i].CurrentStackCount + quantity);
+						slotDataItems[index].UpdateSlotData(itemSo, slotDataItems[index].CurrentStackCount + quantity);
 						quantity = 0;
 						addedInInventory = true;
 						break;
 			        }
 			        else
 			        {
-				        slotDataArray[i].UpdateSlotData(itemSo, slotDataArray[i].MaxSlotStackCount);
-				        quantity -= slotDataArray[i].MaxSlotStackCount - slotDataArray[i].CurrentStackCount; // item count that got filled in already filled slot
+				        slotDataItems[index].UpdateSlotData(itemSo, slotDataItems[index].MaxSlotStackCount);
+				        quantity -= slotDataItems[index].MaxSlotStackCount - slotDataItems[index].CurrentStackCount; // item count that got filled in already filled slot
 			        }
 		        }
 	        }
@@ -290,20 +307,20 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 	        }
 	        
 	        // if not found, add in first empty slot
-	        for (int i = 0; i < slotDataArray.Length; i++)
+	        for (int index = 0; index < slotDataItems.Count; index++)
 	        {
-		        if (slotDataArray[i].IsEmpty)
+		        if (slotDataItems[index].IsEmpty)
 		        {
 			        if (itemSo.maxItemStackCount > quantity)
 			        {
-				        slotDataArray[i].UpdateSlotData(itemSo, quantity);
+				        slotDataItems[index].UpdateSlotData(itemSo, quantity);
 				        quantity = 0;
 				        addedInInventory = true;
 						break;
 			        }
 			        else
 			        {
-				        slotDataArray[i].UpdateSlotData(itemSo, itemSo.maxItemStackCount);
+				        slotDataItems[index].UpdateSlotData(itemSo, itemSo.maxItemStackCount);
 				        quantity -= itemSo.maxItemStackCount; // item count that got filled in empty slot
 			        }
 		        }
@@ -325,17 +342,17 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 		        return removedFromInventory;
 	        }
 
-	        for (int i = 0; i < slotDataArray.Length; i++)
+	        for (int index = 0; index < slotDataItems.Count; index++)
 	        {
-		        if (slotDataArray[i].HasItem(itemSo))
+		        if (slotDataItems[index].HasItem(itemSo))
 		        {
-			        if (slotDataArray[i].CurrentStackCount == 1)
+			        if (slotDataItems[index].CurrentStackCount == 1)
 			        {
-				        slotDataArray[i].ClearSlot();
+				        slotDataItems[index].ClearSlot();
 			        }
 			        else
 			        {
-				        slotDataArray[i].UpdateSlotData(itemSo, slotDataArray[i].CurrentStackCount - 1);
+				        slotDataItems[index].UpdateSlotData(itemSo, slotDataItems[index].CurrentStackCount - 1);
 			        }
 			        removedFromInventory = true;
 			        break;
@@ -359,24 +376,24 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 		        return removedFromInventory;
 	        }
 
-	        for (int i = 0; i < slotDataArray.Length; i++)
+	        for (int index = 0; index < slotDataItems.Count; index++)
 	        {
-		        if (slotDataArray[i].HasItem(itemSo))
+		        if (slotDataItems[index].HasItem(itemSo))
 		        {
-			        if (slotDataArray[i].CurrentStackCount < quantityLeft)
+			        if (slotDataItems[index].CurrentStackCount < quantityLeft)
 			        {
-				        quantityLeft -= slotDataArray[i].CurrentStackCount;
-				        slotDataArray[i].ClearSlot();
+				        quantityLeft -= slotDataItems[index].CurrentStackCount;
+				        slotDataItems[index].ClearSlot();
 			        }
-			        else if (slotDataArray[i].CurrentStackCount > quantityLeft)
+			        else if (slotDataItems[index].CurrentStackCount > quantityLeft)
 			        {
-				        slotDataArray[i].UpdateSlotData(itemSo, slotDataArray[i].CurrentStackCount - quantityLeft);
+				        slotDataItems[index].UpdateSlotData(itemSo, slotDataItems[index].CurrentStackCount - quantityLeft);
 				        quantityLeft = 0;
 			        }
-			        else
+			        else // both are same
 			        {
-				        slotDataArray[i].ClearSlot();
 				        quantityLeft = 0;
+				        slotDataItems[index].ClearSlot();
 			        }
 				    removedFromInventory = true;
 

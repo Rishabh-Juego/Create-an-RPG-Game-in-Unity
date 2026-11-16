@@ -7,6 +7,6 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 {
     public class MagicPlayerInventoryService : InventoryPlayerService // <SoInventoryMagicItem, MagicSlotUiInfo> 
     {
-        public InventoryType InventorySpecificType => InventoryType.Magic;
+        public override InventoryType InventorySpecificType => InventoryType.Magic;
     }
 }

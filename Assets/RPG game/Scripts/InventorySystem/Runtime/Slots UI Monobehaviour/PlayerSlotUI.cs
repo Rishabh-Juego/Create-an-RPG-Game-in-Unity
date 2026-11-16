@@ -22,9 +22,9 @@ namespace TGL.RPG.Items.InventorySystem.Samples
         public void Initialize(T slotData)
         {
             _uiSlotInfo = slotData;
-            itemCount = 0;
-            countText.text = itemCount.ToString("00");
             _uiSlotInfo.OnSlotDataChanged += UpdateReferences;
+            
+            itemCount = 0;
             UpdateUI(slotData);
         }
         
@@ -33,6 +33,8 @@ namespace TGL.RPG.Items.InventorySystem.Samples
             if (_uiSlotInfo != null)
             {
                 _uiSlotInfo.OnSlotDataChanged -= UpdateReferences;
+                _uiSlotInfo = null;
+                itemCount = 0;
             }
         }
 
@@ -41,7 +43,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
             if (uiSlotRef is T concreteData)
             {
                 _uiSlotInfo = concreteData;
-                itemCount = uiSlotRef.CurrentStackCount;
+                // itemCount = concreteData.CurrentStackCount; // new count should be used when possible
                 itemCount = newCount;
                 UpdateUI(concreteData);
             }
@@ -53,11 +55,36 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 
         public void UpdateUI(T concreteData)
         {
+	        if (_uiSlotInfo == null)
+	        {
+		        _uiSlotInfo = concreteData;
+	        }
             slotIcon.sprite = concreteData.CurrItemSo.objectIcon;
             slotName.text = concreteData.DisplayName;
-            
-            countGroup.SetActive(itemCount > 1);
-            countText.text = itemCount.ToString("00");
+            UpdateCountUi(itemCount);
+        }
+
+        public void RefreshUi()
+        {
+	        if (_uiSlotInfo == null)
+	        {
+		        return;
+	        }
+
+	        if (_uiSlotInfo is T concreteData)
+	        {
+				UpdateUI(concreteData);
+	        }
+	        else
+	        {
+		        Debug.LogError($"We are trying to refresh a UI but there is no data {nameof(_uiSlotInfo)} is null", gameObject);
+	        }
+        }
+
+        protected void UpdateCountUi(int count)
+        {
+	        countGroup.SetActive(itemCount > 1);
+	        countText.text = itemCount.ToString("00");
         }
     }
 }

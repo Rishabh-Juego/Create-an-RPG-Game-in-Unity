@@ -28,6 +28,9 @@ namespace TGL.RPG.Items.InventorySystem
         // Events
         event Action<IInventorySlotInfo, int> OnSlotDataChanged;
         
+        // Constructor
+        // static abstract IInventorySlotInfo GetNewObject();
+        
         // generic methods
         void Initialize(int index, So_InventoryItem defaultScriptableItem);
         bool SetSlotData(So_InventoryItem itemSo, int count);
@@ -36,5 +39,7 @@ namespace TGL.RPG.Items.InventorySystem
         
         // functional methods
         bool HasItem(So_InventoryItem itemSo);
+        
+        
     }
 }

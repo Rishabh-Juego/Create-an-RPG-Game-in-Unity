@@ -12,9 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 713ca4dffe466488e8c822ee1057ea9f, type: 3}
   m_Name: Default Item
   m_EditorClassIdentifier: 
-  uniqueType: 5
+  id: io00
+  gameObjectType: 5
   DisplayName: Empty
   objectIcon: {fileID: 21300000, guid: 6459a797ee5d248df86ba3eb8c4cef92, type: 3}
   objectPrefab: {fileID: 6180607869651250361, guid: 184e9e83f60da4798a62a98f5fd8de70, type: 3}
-  maxStackCount: 1
-  inventoryType: 1
+  maxItemStackCount: 1
+  inventorySpecificType: 1

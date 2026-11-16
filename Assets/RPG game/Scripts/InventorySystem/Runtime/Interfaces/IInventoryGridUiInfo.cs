@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TGL.RPG.IdentityRegistry;
 using TGL.RPG.Items.InventorySystem.Data;
 using TGL.RPG.Items.InventorySystem.Samples;
@@ -11,10 +12,11 @@ namespace TGL.RPG.Items.InventorySystem
         GameObjectType ObjectType => GameObjectType.Inventory;
         InventoryType InventorySpecificType { get; }
         int TotSlotsCount { get; }
+        IInventorySlotInfo CreateSlotInstance();
 #endregion Properties
         
 #region GenericMethods
-        IInventorySlotInfo[] GetAllSlotData();
+        List<IInventorySlotInfo> GetAllSlotData();
         void InitializeData(int slotsCount, So_InventoryItem defaultOrNullItem);
         void UpdateSlotData(int index, So_InventoryItem itemSo, int count); // should handle both 'SetSlotData' and 'UpdateSlotData' logic in IInventorySlotData
         void ClearInventory();
@@ -43,6 +45,8 @@ namespace TGL.RPG.Items.InventorySystem
         /// <param name="emptySlotCount">The out variable with count of empty slots</param>
         /// <returns>bool stating if we have any empty slot</returns>
         bool HasEmptySlot(out int emptySlotCount);
+        
+        IInventorySlotInfo GetSlotAtIndex(int index);
 #endregion InventoryInfoQueries
 
 #region InventoryActionQueries

@@ -7,6 +7,6 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 {
     public class ObjectPlayerInventoryService : InventoryPlayerService // <SoInventoryObjectItem, ObjectSlotUiInfo>
     {
-        public InventoryType InventorySpecificType => InventoryType.Objects;
+	    public override InventoryType InventorySpecificType => InventoryType.Objects;
     }
 }

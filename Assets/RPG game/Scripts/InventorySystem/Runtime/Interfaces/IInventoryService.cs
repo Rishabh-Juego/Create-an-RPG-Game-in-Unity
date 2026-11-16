@@ -21,7 +21,7 @@ namespace TGL.RPG.Items.InventorySystem
         /// <summary>
         /// All SOs for items that are stored in this inventory
         /// </summary>
-        So_InventoryItem[] AllInventoryItemsSo { get; }
+        List<So_InventoryItem> AllInventoryItemsSo { get; }
         /// <summary>
         /// Dictionary of all inventory items by their ID for quick lookup for the related SO
         /// </summary>
@@ -42,7 +42,7 @@ namespace TGL.RPG.Items.InventorySystem
         void Initialize(IInventoryGridUiInfo gridObj ,int slotSize, So_InventoryItem defaultOrNullItem);
         void DeInitialize();
         void ClearInventory();
-        IInventorySlotInfo[] GetAllItemSlots();
+        List<IInventorySlotInfo> GetAllItemSlots();
 #endregion GenericMethods
 
 #region functionalMethods
@@ -50,14 +50,14 @@ namespace TGL.RPG.Items.InventorySystem
         /// Can we add item to the inventory in any slot?  <br/>
         /// for actions like picking up from ground, where the inventory is not visible so any slot can be used
         /// </summary>
-        /// <param name="item">The item we want to know can be added</param>
+        /// <param name="itemSo">The item we want to know can be added</param>
         /// <returns>bool stating item can be added</returns>
-        bool CanAddItem(So_InventoryItem item);
-        bool CanAddItems(So_InventoryItem item, int count);
-        bool TryAddItem(So_InventoryItem item);
-        bool TryAddItems(So_InventoryItem item, int count);
-        bool TryRemoveItem(So_InventoryItem item);
-        bool TryRemoveItems(So_InventoryItem item, int count); 
+        bool CanAddItem(So_InventoryItem itemSo);
+        bool CanAddItems(So_InventoryItem itemSo, int count);
+        bool TryAddItem(So_InventoryItem itemSo);
+        bool TryAddItems(So_InventoryItem itemSo, int count);
+        bool TryRemoveItem(So_InventoryItem itemSo);
+        bool TryRemoveItems(So_InventoryItem itemSo, int count); 
 #endregion functionalMethods
     }
 }

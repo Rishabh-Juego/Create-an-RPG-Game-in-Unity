@@ -11,15 +11,15 @@ namespace TGL.RPG.Items.InventorySystem.Samples
     /// <summary>
     /// Small SubSection of main <see cref="PlayerInventoryHandler"/> to show inventory data for the player within <see cref="InventoryType.Objects"/> type.
     /// </summary>
-    public class PlayerInventoryObjectUI : PlayerInventoryUI<ObjectPlayerInventoryService, SoInventoryObjectItem,  ObjectSlotUiInfo, PlayerSlotObjectUI>
+    public class PlayerInventoryObjectUI : PlayerInventoryUI<ObjectPlayerInventoryService, ObjectInventoryGridUiInfo, SoInventoryObjectItem,  ObjectSlotUiInfo, PlayerSlotObjectUI>
     {
         [SerializeField] private List<PlayerSlotObjectUI> allItemSlotsUI;
         protected override List<PlayerSlotObjectUI> AllSlotsUI => allItemSlotsUI;
 
-        public override ObjectPlayerInventoryService Setup(SoInventoryObjectItem defaultOrNullItem)
+        public override ObjectPlayerInventoryService Setup(ObjectInventoryGridUiInfo GridUiInfo, SoInventoryObjectItem defaultOrNullItem)
         {
             _inventoryService = new ObjectPlayerInventoryService();
-            Initialize(InventoryType.Objects, defaultOrNullItem);
+            Initialize(GridUiInfo, InventoryType.Objects, defaultOrNullItem);
             return _inventoryService;
         }
     }

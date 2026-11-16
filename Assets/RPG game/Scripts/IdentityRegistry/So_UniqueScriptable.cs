@@ -6,7 +6,7 @@ namespace TGL.RPG.IdentityRegistry
     public abstract class So_UniqueScriptable : ScriptableObject, IUniqueId
     {
         [Space(10), Header("Implement UniqueId"), Space(5)]
-        protected string id;
+        [SerializeField]protected string id;
         [FormerlySerializedAs("itemType")] [SerializeField] protected GameObjectType gameObjectType = GameObjectType.Undefined;
 
 

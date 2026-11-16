@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using JetBrains.Annotations;
 using TGL.RPG.Items.InventorySystem.Data;
 // using UnityEngine;
 
@@ -19,12 +20,13 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 #region Properties
         public IInventoryGridUiInfo InventoryInfo => gridUiInfo;
         public So_InventoryItem DefaultOrNullItemSo => _defaultOrNullItemSo;
-        public So_InventoryItem[] AllInventoryItemsSo => _allInventoryItemsSo.ToArray();
+        public List<So_InventoryItem> AllInventoryItemsSo => _allInventoryItemsSo;
         public Dictionary<string, So_InventoryItem> AllInventoryItemsDict => inventoryItemsDict; // TODO: Need to update the list when we add slots or update slots
         public Dictionary<So_InventoryItem, int> AllInventoryItemsCountDict => AllInventoryItemsSo.Distinct().ToDictionary(x => x, x => gridUiInfo.GetTotalItemCount(x));
         public event Action<IInventoryGridUiInfo> OnInventoryDataChanged;
-        public InventoryType InventorySpecificType => InventoryType.Undefined;
-#endregion Properties
+        public abstract InventoryType InventorySpecificType { get; }
+
+        #endregion Properties
 
 #region GenericMethods
         public void Initialize(IInventoryGridUiInfo gridObj, int slotSize, So_InventoryItem defaultOrNullItem)
@@ -40,19 +42,19 @@ namespace TGL.RPG.Items.InventorySystem.Samples
             _allInventoryItemsSo = new List<So_InventoryItem>();
             inventoryItemsDict = new Dictionary<string, So_InventoryItem>();
             
-            OnInventoryDataChanged?.Invoke(InventoryInfo);
+            OnInventoryDataChanged?.Invoke(InventoryInfo);// initialize player service
             _initialized = true;
         }
 
         public void DeInitialize()
         {
 	        _defaultOrNullItemSo = null;
-	        _allInventoryItemsSo = new List<So_InventoryItem>();
-	        inventoryItemsDict = new Dictionary<string, So_InventoryItem>();
+	        _allInventoryItemsSo = null;
+	        inventoryItemsDict = null;
+	        _initialized = false;
+	        OnInventoryDataChanged?.Invoke(InventoryInfo); // de-initialize player service
 	        gridUiInfo.DeInitialize();
 	        gridUiInfo = null;
-	        _initialized = false;
-	        OnInventoryDataChanged?.Invoke(InventoryInfo);
         }
 
         public void ClearInventory()
@@ -65,17 +67,18 @@ namespace TGL.RPG.Items.InventorySystem.Samples
             gridUiInfo.ClearInventory();
             _allInventoryItemsSo.Clear();
             inventoryItemsDict.Clear();
-            OnInventoryDataChanged?.Invoke(InventoryInfo);
+            OnInventoryDataChanged?.Invoke(InventoryInfo); // clear inventory
         }
 
-        public IInventorySlotInfo[] GetAllItemSlots()
+        [CanBeNull]
+        public List<IInventorySlotInfo> GetAllItemSlots()
         {
 	        return gridUiInfo.GetAllSlotData();
         }
 #endregion GenericMethods
 
 #region functionalMethods
-        public bool CanAddItem(So_InventoryItem item)
+        public bool CanAddItem(So_InventoryItem itemSo)
         {
             if (!_initialized)
             {
@@ -83,7 +86,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
                 return false;
             }
 
-            if (_defaultOrNullItemSo == item)
+            if (_defaultOrNullItemSo == itemSo)
             {
 	            UnityEngine.Debug.LogError($"Cannot add default item to inventory of type {InventorySpecificType}.");
                 return false;
@@ -96,7 +99,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
             }
             
             // if no empty slots, we check if the same item is available and can be stacked
-            if (gridUiInfo.CanStackItemInAnyExistingSlot(item, 1))
+            if (gridUiInfo.CanStackItemInAnyExistingSlot(itemSo, 1))
             {
 	            return true;
             }
@@ -104,7 +107,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
             return false;
         }
 
-        public bool CanAddItems(So_InventoryItem item, int count)
+        public bool CanAddItems(So_InventoryItem itemSo, int count)
         {
             if (!_initialized)
             {
@@ -112,20 +115,20 @@ namespace TGL.RPG.Items.InventorySystem.Samples
                 return false;
             }
 
-            if (_defaultOrNullItemSo == item)
+            if (_defaultOrNullItemSo == itemSo)
             {
 	            UnityEngine.Debug.LogError($"Cannot add default item to inventory of type {InventorySpecificType}.");
                 return false;
             }
             
             // we check if the same item is available and can be stacked in all available slots
-            if (gridUiInfo.CanStackItemInAllExistingSlots(item, count))
+            if (gridUiInfo.CanStackItemInAllExistingSlots(itemSo, count))
             {
                 return true;
             }
             
             // if we cannot stack in existing slots, we check if we can add items in existing as well as empty slots together
-            if (gridUiInfo.CanAddItemsWithinAvailableSlots(item, count))
+            if (gridUiInfo.CanAddItemsWithinAvailableSlots(itemSo, count))
             {
                 return true;
             }
@@ -134,36 +137,36 @@ namespace TGL.RPG.Items.InventorySystem.Samples
             return false;
         }
 
-        public bool TryAddItem(So_InventoryItem item)
+        public bool TryAddItem(So_InventoryItem itemSo)
         {
-            if (!CanAddItem(item))
+            if (!CanAddItem(itemSo))
             {
                 return false;
             }
             
-            bool added = gridUiInfo.AddItem(item);
-            if (added && !_allInventoryItemsSo.Contains(item))
+            bool added = gridUiInfo.AddItem(itemSo);
+            if (added && !_allInventoryItemsSo.Contains(itemSo))
             {
-	            _allInventoryItemsSo.Add(item);
+	            _allInventoryItemsSo.Add(itemSo);
             }
             return added;
         }
 
-        public bool TryAddItems(So_InventoryItem item, int count)
+        public bool TryAddItems(So_InventoryItem itemSo, int count)
         {
-	        if (!CanAddItems(item, count))
+	        if (!CanAddItems(itemSo, count))
 	        {
 		        return false;
 	        }
-	        bool added = gridUiInfo.AddItems(item, count);
-	        if (added && !_allInventoryItemsSo.Contains(item))
+	        bool added = gridUiInfo.AddItems(itemSo, count);
+	        if (added && !_allInventoryItemsSo.Contains(itemSo))
 	        {
-		        _allInventoryItemsSo.Add(item);
+		        _allInventoryItemsSo.Add(itemSo);
 	        }
 	        return added;
         }
 
-        public bool TryRemoveItem(So_InventoryItem item)
+        public bool TryRemoveItem(So_InventoryItem itemSo)
         {
 	        if (!_initialized)
 	        {
@@ -171,27 +174,27 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 		        return false;
 	        }
 
-	        if (_defaultOrNullItemSo == item)
+	        if (_defaultOrNullItemSo == itemSo)
 	        {
 		        UnityEngine.Debug.LogError($"Cannot remove default item from inventory of type {InventorySpecificType}.");
 		        return false;
 	        }
 
 	        // if the grid does not have a total count higher or equal to quantity, we cannot remove any items
-	        if (gridUiInfo.GetTotalItemCount(item) < 1)
+	        if (gridUiInfo.GetTotalItemCount(itemSo) < 1)
 	        {
 		        return false;
 	        }
 	        
-	        bool removed = gridUiInfo.RemoveItem(item);
-	        if (removed && gridUiInfo.GetTotalItemCount(item) == 0 && _allInventoryItemsSo.Contains(item))
+	        bool removed = gridUiInfo.RemoveItem(itemSo);
+	        if (removed && gridUiInfo.GetTotalItemCount(itemSo) == 0 && _allInventoryItemsSo.Contains(itemSo))
 	        {
-		        _allInventoryItemsSo.Remove(item);
+		        _allInventoryItemsSo.Remove(itemSo);
 	        }
 	        return removed;
         }
 
-        public bool TryRemoveItems(So_InventoryItem item, int count)
+        public bool TryRemoveItems(So_InventoryItem itemSo, int count)
         {
 	        if (!_initialized)
 	        {
@@ -199,27 +202,27 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 		        return false;
 	        }
 
-	        if (_defaultOrNullItemSo == item)
+	        if (_defaultOrNullItemSo == itemSo)
 	        {
 		        UnityEngine.Debug.LogError($"Cannot remove default item from inventory of type {InventorySpecificType}.");
 		        return false;
 	        }
 
 	        // if the grid does not have a total count higher or equal to quantity, we cannot remove any items
-	        if (gridUiInfo.GetTotalItemCount(item) < count)
+	        if (gridUiInfo.GetTotalItemCount(itemSo) < count)
 	        {
 		        return false;
 	        }
 	        
-	        bool removed = gridUiInfo.RemoveItems(item, count);
-	        if (removed && gridUiInfo.GetTotalItemCount(item) == 0 && _allInventoryItemsSo.Contains(item))
+	        bool removed = gridUiInfo.RemoveItems(itemSo, count);
+	        if (removed && gridUiInfo.GetTotalItemCount(itemSo) == 0 && _allInventoryItemsSo.Contains(itemSo))
 	        {
-		        _allInventoryItemsSo.Remove(item);
+		        _allInventoryItemsSo.Remove(itemSo);
 	        }
 	        return removed;
         }
 
-        protected bool AggregateInventorySlotsForItem(So_InventoryItem item)
+        protected bool AggregateInventorySlotsForOneItem(So_InventoryItem itemSo)
         {
 	        if (!_initialized)
 	        {
@@ -227,64 +230,89 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 		        return false;
 	        }
 
-	        if (_defaultOrNullItemSo == item)
+	        if (_defaultOrNullItemSo == itemSo)
 	        {
 		        UnityEngine.Debug.LogError($"Cannot aggregate default item from inventory of type {InventorySpecificType}.");
 		        return false;
 	        }
 	        // Merge all slots with same Items so that we do not use too many slots when few slots are enough
-	        List<IInventorySlotInfo> allItemSlotsInUse = gridUiInfo.GetAllSlotData().Where(x=> x.CurrItemSo.UniqueID == item.UniqueID).ToList(); // TODO: Might be wrong
-	        throw;
-	        throw new NotImplementedException();
+	        List<IInventorySlotInfo> allSlotsWithItem = gridUiInfo.GetAllSlotData().Where(x=> x.CurrItemSo.UniqueID == itemSo.UniqueID).ToList(); // TODO: Might be wrong - sameItemSlots
+	        int totalItemCount = gridUiInfo.GetTotalItemCount(itemSo);
+	        int numberOfSlotsBeingUsed = allSlotsWithItem.Count();
+	        
+	        // calculate how many slots are needed to store all actual items
+	        int countOfSlotsNeeded = (int)Math.Ceiling((double)totalItemCount / itemSo.maxItemStackCount);
+            
+	        // calculate extra slots being used, if any
+	        int extraSlots = numberOfSlotsBeingUsed - countOfSlotsNeeded;
+	        
+	        // Variables to sort the grid slots
+	        int itemsAdded = 0;
+	        int itemsToAddInThisSlot = 0;
+	        
+	        if (extraSlots == 0) // No Additional Slots are being used, we can just update the counter on all slots being used.
+	        {
+		        for (int i = 0; i < countOfSlotsNeeded; i++)
+		        {
+			        itemsToAddInThisSlot = Math.Min(itemSo.maxItemStackCount, totalItemCount - itemsAdded);
+
+			        if (itemsToAddInThisSlot == 0 && itemsAdded == totalItemCount)
+			        {
+				        return true;
+			        }
+			        
+			        if (allSlotsWithItem[i].UpdateSlotData(itemSo, itemsToAddInThisSlot))
+			        {
+				        itemsAdded += itemsToAddInThisSlot;
+			        }
+			        else
+			        {
+				        UnityEngine.Debug.LogError($"We were expecting to be able to add item {itemSo.name} to inventory of type {InventorySpecificType} but something went wrong.", itemSo);
+				        return false;
+			        }
+		        }
+		        return true;
+	        }
+	        else
+	        {
+		        int firstExtraSlotCountIndex = allSlotsWithItem.Count - extraSlots; // 10 total, 3 extra-> 7,8,9 => 7
+		        
+		        // clear extra slots from the end
+		        for (int i = firstExtraSlotCountIndex; i < allSlotsWithItem.Count ; i++)
+		        {
+			        allSlotsWithItem[i].ClearSlot();
+		        }
+		        
+		        // re-distribute items in the needed slots
+		        for (int i = 0; i < countOfSlotsNeeded; i++)
+		        {
+			        itemsToAddInThisSlot = Math.Min(itemSo.maxItemStackCount, totalItemCount - itemsAdded);
+
+			        if (itemsToAddInThisSlot == 0 && itemsAdded == totalItemCount)
+			        {
+				        return true;
+			        }
+			        
+			        if (allSlotsWithItem[i].UpdateSlotData(itemSo, itemsToAddInThisSlot))
+			        {
+				        itemsAdded += itemsToAddInThisSlot;
+			        }
+			        else
+			        {
+				        UnityEngine.Debug.LogError($"We were expecting to be able to add item {itemSo.name} to inventory of type {InventorySpecificType} but something went wrong.", itemSo);
+				        return false;
+			        }
+		        }
+	        }
+	        throw new Exception($"Cannot aggregate items for type {InventorySpecificType}., we did not hit any of the known error or success case");
+	        return false;
+        }
+
+        protected bool RebuildInventoryAsSorted()
+        {
+	        return false;
         }
         
 #endregion functionalMethods
-        
-/*
-        /// <summary>
-        /// after change of an item, we need to aggregate the slots to avoid fragmentation of same items across multiple slots
-        /// </summary>
-        /// <param name="item"></param>
-        protected void AggregateInventorySlotsForItem(SO_U item)
-        {
-            List<T> sameItemSlots = slotItems.Where(x => x.ContainedItemData == item).ToList();
-            int totalItemCount = sameItemSlots.Sum(x => x.CurrentStackCount);
-            int numberOfSlotsBeingUsed = sameItemSlots.Count();
-            
-            // calculate how many slots are needed to store all actual items
-            int slotsNeeded = (int)Math.Ceiling((double)totalItemCount / item.maxStackCount);
-            
-            // calculate extra slots being used, if any
-            int extraSlots = numberOfSlotsBeingUsed - slotsNeeded;
-
-            if (extraSlots == 0)
-            {
-                return;
-            }
-
-            // create variables to track items added
-            int itemsAdded = 0;
-            int itemsToAddInThisSlot;
-            // clear extra slots from the end
-            for (int i = numberOfSlotsBeingUsed - 1; i > (numberOfSlotsBeingUsed - extraSlots) - 1; i--)
-            {
-                sameItemSlots[i].ClearSlot();
-            }
-            // re-distribute items in the needed slots
-            for (int i = 0; i < slotsNeeded; i++)
-            {
-                itemsToAddInThisSlot = Math.Min(item.maxStackCount, totalItemCount - itemsAdded);
-                if (sameItemSlots[i].UpdateSlotData(item, itemsToAddInThisSlot))
-                {
-                    itemsAdded += itemsToAddInThisSlot;
-                }
-                else
-                {
-                    Debug.LogError($"We were expecting to be able to add item {item.name} to inventory of type {InventoryType} but something went wrong.", item);
-                    return;
-                }
-            }
-        }
-*/
     }
 }

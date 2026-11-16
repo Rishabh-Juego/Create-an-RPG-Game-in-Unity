@@ -9,5 +9,10 @@ namespace TGL.RPG.Items.InventorySystem.Samples
         {
 	        inventorySpecificType = InventoryType.Objects;
         }
+
+        public override IInventorySlotInfo CreateSlotInstance()
+        {
+	        return ObjectSlotUiInfo.GetNewObject();
+        }
     }
 }

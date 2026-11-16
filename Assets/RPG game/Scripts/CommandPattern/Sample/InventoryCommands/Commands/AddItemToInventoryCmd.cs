@@ -23,7 +23,7 @@ namespace TGL.RPG.CommandPattern.Samples
         {
             Data = new AddItemToInventoryDto
             {
-                InventorySpecificType = inventoryItemSo.InventoryType,
+                InventorySpecificType = inventoryItemSo.InventorySpecificType,
                 InventoryItem = inventoryItemSo,
                 ItemCount = addCount
             };
@@ -37,7 +37,7 @@ namespace TGL.RPG.CommandPattern.Samples
             switch (Data.InventorySpecificType)
             {
                 case InventoryType.Objects:
-                    if (SLocator.GetSlGlobal.TryGet(out IInventoryService<SoInventoryObjectItem, ObjectSlotUiInfo> playerItemInventoryService))
+                    if (SLocator.GetSlGlobal.TryGet(out IInventoryService playerItemInventoryService))
                     {
                         if (Data.InventoryItem is SoInventoryObjectItem itemData)
                         {
@@ -53,7 +53,7 @@ namespace TGL.RPG.CommandPattern.Samples
                     }
                     break;
                 case InventoryType.Magic:
-                    if (SLocator.GetSlGlobal.TryGet(out IInventoryService<SoInventoryMagicItem, MagicSlotUiInfo> playerMagicInventoryService))
+                    if (SLocator.GetSlGlobal.TryGet(out IInventoryService playerMagicInventoryService))
                     {
                         if (Data.InventoryItem is SoInventoryMagicItem magicData)
                         {
@@ -69,7 +69,7 @@ namespace TGL.RPG.CommandPattern.Samples
                     }
                     break;
                 case InventoryType.Spells:
-                    if (SLocator.GetSlGlobal.TryGet(out IInventoryService<SoInventorySpellItem, SpellSlotUiInfo> playerSpellInventoryService))
+                    if (SLocator.GetSlGlobal.TryGet(out IInventoryService playerSpellInventoryService))
                     {
                         if (Data.InventoryItem is SoInventorySpellItem spellData)
                         {

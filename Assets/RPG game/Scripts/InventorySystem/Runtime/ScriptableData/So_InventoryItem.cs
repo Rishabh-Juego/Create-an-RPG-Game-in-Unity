@@ -29,5 +29,10 @@ namespace TGL.RPG.Items.InventorySystem.Data
                 gameObjectType = GameObjectType.Inventory;
             }
         }
+
+        public override string ToString()
+        {
+	        return $"'{UniqueID}':({DisplayName})";
+        }
     }
 }

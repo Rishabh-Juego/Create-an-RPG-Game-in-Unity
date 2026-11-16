@@ -9,7 +9,12 @@ namespace TGL.RPG.Items.InventorySystem
     [Serializable]
     public class MagicSlotUiInfo : InventorySlotUiInfo
     {
-        public MagicSlotUiInfo()
+	    public static IInventorySlotInfo GetNewObject()
+	    {
+		    return new MagicSlotUiInfo();
+	    }
+	    
+        private MagicSlotUiInfo()
         {
             inventorySpecificType = InventoryType.Magic;
         }

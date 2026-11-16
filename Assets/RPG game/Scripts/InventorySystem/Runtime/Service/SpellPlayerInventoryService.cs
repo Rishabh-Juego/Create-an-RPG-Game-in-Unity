@@ -7,6 +7,6 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 {
     public class SpellPlayerInventoryService : InventoryPlayerService // <SoInventorySpellItem, SpellSlotUiInfo> 
     {
-        public InventoryType InventorySpecificType => InventoryType.Spells;
+	    public override InventoryType InventorySpecificType => InventoryType.Spells;
     }
 }

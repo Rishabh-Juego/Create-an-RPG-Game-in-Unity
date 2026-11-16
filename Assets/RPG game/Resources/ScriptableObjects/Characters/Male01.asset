@@ -12,9 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd4897ed96f134b4683f8a1f3e4b43d2, type: 3}
   m_Name: Male01
   m_EditorClassIdentifier: 
-  itemName: Male_01
-  itemType: 1
-  characterID: 4
+  id: pc04
+  gameObjectType: 1
   characterName: Rahul
   modelPrefab: {fileID: 7206682636741963407, guid: 4eb945f98d9014891b0dae9b18160a0d, type: 3}
   playerPrefab: {fileID: 1584797425367575467, guid: ea484590908294e0893c8217364f40c5, type: 3}

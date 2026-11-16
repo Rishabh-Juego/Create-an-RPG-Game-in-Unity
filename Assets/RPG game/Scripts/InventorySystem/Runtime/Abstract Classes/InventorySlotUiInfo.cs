@@ -10,7 +10,6 @@ namespace TGL.RPG.Items.InventorySystem
     public abstract class InventorySlotUiInfo : IInventorySlotInfo // So_InventoryData
     {
         // variables
-        protected string itemId;
         protected InventoryType inventorySpecificType;
         protected string displayName;
         protected int maxSlotStackSize;
@@ -20,7 +19,7 @@ namespace TGL.RPG.Items.InventorySystem
         protected So_InventoryItem _currentScriptableItem;
 
         // properties
-        public string ItemId => itemId;
+        public string ItemId => _currentScriptableItem?.UniqueID ?? string.Empty;
         public InventoryType InventorySpecificType => inventorySpecificType;
         public string DisplayName => displayName;
         public bool IsStackable => maxSlotStackSize > 1;
@@ -30,11 +29,14 @@ namespace TGL.RPG.Items.InventorySystem
         public int SlotIndex => slotIndex;
         public So_InventoryItem EmptyItemSo => _defaultScriptableItem;
         public So_InventoryItem CurrItemSo => _currentScriptableItem;
-        public bool HasData => _defaultScriptableItem != null && !string.Equals(_defaultScriptableItem.UniqueID, itemId);
-        public bool IsEmpty => string.Equals(_defaultScriptableItem.UniqueID, itemId);
+        public bool HasData => _defaultScriptableItem != null && !string.Equals(_defaultScriptableItem.UniqueID, ItemId) && itemCount > 0;
+        public bool IsEmpty => string.Equals(_defaultScriptableItem.UniqueID, ItemId);
         
         // events
         public event Action<IInventorySlotInfo, int> OnSlotDataChanged;
+        
+	    // Constructor
+	    // public static abstract IInventorySlotInfo GetNewObject();
 
         // methods
         public void Initialize(int index, So_InventoryItem defaultScriptableItem)
@@ -49,18 +51,24 @@ namespace TGL.RPG.Items.InventorySystem
         {
             if (inventorySpecificType != itemSo.InventorySpecificType)
             {
-                Debug.LogError($"We have initialization issue: Tried to set '{itemId}'({inventorySpecificType}) slot with mismatched inventory type '{itemSo.InventorySpecificType}' for slot index: {slotIndex}");	
+                Debug.LogError($"We have initialization issue: Tried to set '{ItemId}'({inventorySpecificType}) slot with mismatched inventory type '{itemSo.InventorySpecificType}' for slot index: {slotIndex}");	
                 return false;
             }
-            itemId = itemSo.UniqueID;
-            inventorySpecificType = itemSo.InventorySpecificType;
+
+            if (count <= 0)
+            {
+	            ClearSlot();
+	            Debug.LogError($"Cannot Set Data with count '{count}' for item '{itemSo.UniqueID}' in slot index: {slotIndex}");
+                return false;
+            }
+            _currentScriptableItem = itemSo;
             displayName = itemSo.DisplayName;
+            inventorySpecificType = itemSo.InventorySpecificType;
             maxSlotStackSize = itemSo.maxItemStackCount;
             itemCount = count;
-            _currentScriptableItem = itemSo;
             if (itemCount > maxSlotStackSize)
             {
-	            Debug.LogError($"Item count '{itemCount}' exceeds max slot stack size '{maxSlotStackSize}' for item '{itemId}' in slot index: {slotIndex}");
+	            Debug.LogError($"Item count '{itemCount}' exceeds max slot stack size '{maxSlotStackSize}' for item '{ItemId}' in slot index: {slotIndex}");
 	            return false;
             }
             return true;
@@ -71,14 +79,21 @@ namespace TGL.RPG.Items.InventorySystem
             if (HasData)
             {
                 // if we have valid data, validate the new scriptable item received as paramenter
-                if (!IsValidItemData(itemSo.UniqueID))
+                if (!IsValidItem(itemSo))
                 {
-                    Debug.LogError($"Tried to update '{itemId}' slot with invalid data '{itemSo}' for slot index: {slotIndex}");
+                    Debug.LogError($"Tried to update '{ItemId}' slot with invalid data '{itemSo}' for slot index: {slotIndex}");
+                    return false;
+                }
+
+                if (countOfItems <= 0)
+                {
+	                Debug.LogError($"Cannot update slot with count '{countOfItems}' for item '{itemSo.UniqueID}' in slot index: {slotIndex}");
                     return false;
                 }
             }
             else
             {
+	            Debug.LogWarning($"We should not call {nameof(UpdateSlotData)} with new items, It would be better to call {nameof(SetSlotData)}");
                 // if we don't have valid data, just set the new scriptable item received as parameter
                 if (!SetSlotData(itemSo, countOfItems))
                 {
@@ -93,7 +108,6 @@ namespace TGL.RPG.Items.InventorySystem
 
         public virtual void ClearSlot()
         {
-            itemId = _defaultScriptableItem.UniqueID;
             inventorySpecificType = _defaultScriptableItem.InventorySpecificType;
             displayName = _defaultScriptableItem.DisplayName;
             maxSlotStackSize = _defaultScriptableItem.maxItemStackCount;
@@ -102,14 +116,14 @@ namespace TGL.RPG.Items.InventorySystem
             OnSlotDataChanged?.Invoke(this, itemCount);
         }
 
-        protected virtual bool IsValidItemData(string itemData)
+        protected virtual bool IsValidItem(So_InventoryItem itemSo)
         {
-            return string.Equals(itemData, itemId);
+            return string.Equals(itemSo.UniqueID, ItemId);
         }
 
         public virtual bool HasItem(So_InventoryItem itemSo)
         {
-            return string.Equals(itemSo.UniqueID, itemId) && itemCount > 0;
+            return string.Equals(itemSo.UniqueID, ItemId) && itemCount > 0;
         }
     }
 }
