@@ -9,7 +9,7 @@ namespace TGL.RPG.Items.InventorySystem.Data
     /// <summary>
     /// Main base ScriptableObject class for all inventory storable pickable Objects.
     /// </summary>
-    public abstract class SoPickableObjectInventoryData<SO_ENUM, INV_ENUM> : SOUniqueScriptable<SO_ENUM>, IPickabelObjectDB<SO_ENUM, INV_ENUM> where INV_ENUM: Enum  where SO_ENUM: Enum
+    public abstract class SoPickableObjectInventoryDB<SO_ENUM, INV_ENUM> : SOUniqueScriptable<SO_ENUM>, IPickabelObjectDB<SO_ENUM, INV_ENUM> where INV_ENUM: Enum  where SO_ENUM: Enum
     {
 	    #region InspectorVariables
         [FormerlySerializedAs("DisplayName")] [Space(10), Header("Inventory Data"), Space(5)] protected string _displayName;

@@ -10,7 +10,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
     public abstract class PlayerInventoryUI<T, UGrid, SO_T, TSlot, TSlotUi> : MonoBehaviour 
 	    where T : IInventoryService 
 		where UGrid : IInventoryGridUiInfo
-	    where SO_T : So_InventoryItem 
+	    where SO_T : SoPickableObjectInventoryDB<,>
 	    where TSlot : IInventorySlotInfo 
 	    where TSlotUi : PlayerSlotUI<TSlot>
     {

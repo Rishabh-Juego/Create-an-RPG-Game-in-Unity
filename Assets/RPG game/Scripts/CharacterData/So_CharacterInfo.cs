@@ -6,7 +6,7 @@ using UnityEngine;
 namespace TGL.RPG.Data.Character
 {
     [CreateAssetMenu(fileName = "CharacterInfo", menuName = "Scriptable Objects/CharacterInfo")]
-    public class So_CharacterInfo : So_UniqueScriptable
+    public class So_CharacterInfo : SOUniqueScriptable<ScriptableObjectCategory>
     {
         /// <summary>
         /// Default name of the character
@@ -27,11 +27,16 @@ namespace TGL.RPG.Data.Character
 
         private void OnValidate()
         {
-	        if (ItemRegistry.CheckIsDuplicate(this))
+	        if (ItemRegistry<ScriptableObjectCategory>.CheckIsDuplicate(this))
 	        {
 		        Debug.LogError($"Rename the ID of this object", this);
 		        return;
 	        }
+        }
+
+        public override ScriptableObjectCategory ScriptableObjectType()
+        {
+	        return ScriptableObjectCategory.playerCharacter;
         }
     }
 }

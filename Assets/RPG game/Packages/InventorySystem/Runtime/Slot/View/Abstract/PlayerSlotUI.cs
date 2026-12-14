@@ -67,7 +67,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 
         public void RefreshUi()
         {
-	        slotIcon.sprite = _uiSlotInfo?.CurrItemSo.objectIcon ?? null;
+	        slotIcon.sprite = _uiSlotInfo?.CurrItemSo._objectIcon ?? null;
 	        slotName.text = _uiSlotInfo?.DisplayName ?? string.Empty;
 	        UpdateCountUi();
         }

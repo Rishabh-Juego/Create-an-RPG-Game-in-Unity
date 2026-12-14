@@ -9,7 +9,7 @@ namespace TGL.RPG.CommandPattern.Samples
     /// </summary>
     public record AddItemToInventoryDto<SO_ENUM, INV_ENUM> : InventoryCommandDataBase<SO_ENUM, INV_ENUM> where INV_ENUM: Enum  where SO_ENUM: Enum
     {
-        public So_InventoryItem<SO_ENUM, INV_ENUM> InventoryItem { get; set; } // the object that is being added
+        public SoPickableObjectInventoryDB<SO_ENUM, INV_ENUM> PickableObjectInfo { get; set; } // the object that is being added
         public int ItemCount { get; set; }
     }
 }

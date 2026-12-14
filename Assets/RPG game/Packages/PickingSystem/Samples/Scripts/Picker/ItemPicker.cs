@@ -8,12 +8,12 @@ using UnityEngine.InputSystem;
 
 namespace TGL.RPG.Items.PickingSystem
 {
-    public class ItemPicker : MonoBehaviour, IPicker
+    public class ItemPicker<SO_ENUM, INV_ENUM> : MonoBehaviour, IPicker<SO_ENUM> where SO_ENUM : Enum where INV_ENUM: Enum
     {
         #region Variables
         
-        private bool canPick = true;
-        List<IPickable> pickableItems = new List<IPickable>();
+        protected bool canPick = true;
+        protected List<IPickable<SO_ENUM>> pickableItems = new List<IPickable<SO_ENUM>>();
         
         #endregion Variables
 
@@ -28,7 +28,7 @@ namespace TGL.RPG.Items.PickingSystem
 
         #region Interface_Methods
         
-        public void AddPickableToPicker(IPickable item)
+        public void AddPickableToPicker(IPickable<SO_ENUM> item)
         {
             if (!pickableItems.Contains(item))
             {
@@ -36,7 +36,7 @@ namespace TGL.RPG.Items.PickingSystem
             }
         }
 
-        public void RemovePickableFromPicker(IPickable item)
+        public void RemovePickableFromPicker(IPickable<SO_ENUM> item)
         {
             if (pickableItems.Contains(item))
             {
@@ -44,27 +44,31 @@ namespace TGL.RPG.Items.PickingSystem
             }
         }
 
-        public bool HasItem(IPickable item) => pickableItems.Contains(item);
+        public bool HasItem(IPickable<SO_ENUM> item) => pickableItems.Contains(item);
 
         #endregion Interface_Methods
         
 
         #region MonoBehaviour_Methods
 
-        private void Update()
+        protected void Update()
         {
             if (pickableItems.Count > 0)
             {
                 if (Keyboard.current.pKey.wasPressedThisFrame) // P key to pick up closest item
                 {
                     // find and pick up the closest item
-                    IPickable closestItem = FindClosestItem();
+                    IPickable<SO_ENUM> closestItem = FindClosestItem();
                     PickItem(closestItem);
                 }
                 else if (Keyboard.current.oKey.wasPressedThisFrame) // O key to pick up all items in range
                 {
-                    IPickable[] allRangedItems = pickableItems.ToArray();
-                    Array.ForEach(allRangedItems, PickItem); // 'PickItem' updates 'pickableItems', so we cannot use `pickableItems.ForEach(PickItem)`
+	                IPickable<SO_ENUM>[] allRangedItems = pickableItems.ToArray();
+	                foreach (IPickable<SO_ENUM> arrItem in allRangedItems)
+	                {
+		                PickItem(arrItem);
+	                }
+                    // Array.ForEach(allRangedItems, PickItem); // 'PickItem' updates 'pickableItems', so we cannot use `pickableItems.ForEach(PickItem)`
                 }
             }
         }
@@ -74,12 +78,12 @@ namespace TGL.RPG.Items.PickingSystem
 
         #region Private_Methods
 
-        private IPickable FindClosestItem()
+        protected virtual IPickable<SO_ENUM> FindClosestItem()
         {
             float closestDistance = float.MaxValue;
             float itemDistance;
-            IPickable closestItem = null;
-            foreach (IPickable pickableItem in pickableItems)
+            IPickable<SO_ENUM> closestItem = null;
+            foreach (IPickable<SO_ENUM> pickableItem in pickableItems)
             {
                 itemDistance = Vector3.Distance(transform.position, pickableItem.GetObjectPosition());
                 if (itemDistance < closestDistance)
@@ -92,25 +96,40 @@ namespace TGL.RPG.Items.PickingSystem
             return closestItem;
         }
 
-        private void PickItem(IPickable item)
+        protected virtual bool PickItem(IPickable<SO_ENUM> item)
         {
-            if(item.GetObjectData() is not So_InventoryItem inventoryData)
+            if(item.GetObjectData() is not SoPickableObjectInventoryDB<SO_ENUM, INV_ENUM> inventoryData)
             {
-                Debug.LogError($"Cannot pick item as it is not of {nameof(So_InventoryItem)} type.", item.GetObject());
-                return;
+                Debug.LogError($"Cannot pick item as it is not of {nameof(SoPickableObjectInventoryDB<SO_ENUM, INV_ENUM>)} type.", item.GetObject());
+                return false;
             }
             
-            InventoryResult addResult = AddItemToInventoryCmd.CreateAndRun(inventoryData, item.GetObjectCount());
-            if (addResult.IsSuccess)
-            {
-                item.PickUp(this);
-                pickableItems.Remove(item);
-            }
-            else
-            {
-                Debug.LogWarning($"Failed to pick item {item.GetItemName()} to inventory.", item.GetObject());
-            }
+            // InventoryResult addResult = AddItemToInventoryCmd.CreateAndRun(inventoryData, item.GetObjectCount());
+            // if (addResult.IsSuccess)
+            // {
+            //     item.PickUp(this);
+            //     pickableItems.Remove(item);
+            // }
+            // else
+            // {
+            //     Debug.LogWarning($"Failed to pick item {item.GetItemName()} to inventory.", item.GetObject());
+            // }
+            return true;
         }
         #endregion Private_Methods
+        
+        #region Public_Methods
+
+        public virtual bool TryPickUp(IPickable<SO_ENUM> item)
+        {
+	        if(item.GetObjectData() is not SoPickableObjectInventoryDB<SO_ENUM, INV_ENUM> inventoryData)
+	        {
+		        Debug.LogError($"Cannot pick item as it is not of {nameof(SoPickableObjectInventoryDB<SO_ENUM, INV_ENUM>)} type.", item.GetObject());
+		        return false;
+	        }
+
+	        return PickItem(item);
+        }
+        #endregion Public_Methods
     }
 }

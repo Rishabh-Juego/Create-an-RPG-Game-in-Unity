@@ -3,14 +3,14 @@ using UnityEngine;
 
 namespace TGL.RPG.IdentityRegistry
 {
-    public static class ItemRegistry<T> where T : Enum
+    public static class ItemRegistry<SO_ENUM> where SO_ENUM : Enum
     {
         /// <summary>
         /// if the passed item has a duplicate ID in the project, returns true
         /// </summary>
         /// <param name="item">the interface that has all data that makes an object unique</param>
         /// <returns>status if the passed data is duplicate</returns>
-        public static bool CheckIsDuplicate(SOUniqueScriptable<T> item)
+        public static bool CheckIsDuplicate(SOUniqueScriptable<SO_ENUM> item)
         {
 	        if (string.IsNullOrEmpty(item.UniqueID))
 	        {
@@ -18,9 +18,9 @@ namespace TGL.RPG.IdentityRegistry
 	        }
 
             // Find all ItemData assets in the project
-            SOUniqueScriptable<T>[] allItems = Resources.FindObjectsOfTypeAll<SOUniqueScriptable<T>>();
+            SOUniqueScriptable<SO_ENUM>[] allItems = Resources.FindObjectsOfTypeAll<SOUniqueScriptable<SO_ENUM>>();
 
-            foreach (SOUniqueScriptable<T> otherItem in allItems)
+            foreach (SOUniqueScriptable<SO_ENUM> otherItem in allItems)
             {
                 // Don't compare the item to itself
                 if (ReferenceEquals(otherItem, item)) continue;
@@ -35,21 +35,24 @@ namespace TGL.RPG.IdentityRegistry
             return false;
         }
 
-        public static SOUniqueScriptable<T> GetUniqueScriptableById(string otherId)
+        public static SOUniqueScriptable<SO_ENUM> GetUniqueScriptableById(string otherId)
         {
 	        if (string.IsNullOrEmpty(otherId))
 	        {
 		        return null;
 	        }
 	        
-	        SOUniqueScriptable<T>[] allItems = Resources.FindObjectsOfTypeAll<SOUniqueScriptable<T>>();
-	        foreach (SOUniqueScriptable<T> otherItem in allItems)
+	        SOUniqueScriptable<SO_ENUM>[] allItems = Resources.FindObjectsOfTypeAll<SOUniqueScriptable<SO_ENUM>>();
+	        SOUniqueScriptable<SO_ENUM> otherItem = null;
+	        for (int index = 0; index < allItems.Length; index++)
 	        {
-		        if (otherId == otherItem.UniqueID)
+		        otherItem = allItems[index];
+		        if (string.Equals(otherId, otherItem.UniqueID))
 		        {
 			        return otherItem;
 		        }
 	        }
+
 	        return null;
         }
     }

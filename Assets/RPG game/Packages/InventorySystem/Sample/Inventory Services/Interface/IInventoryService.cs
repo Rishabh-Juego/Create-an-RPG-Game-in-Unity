@@ -17,19 +17,19 @@ namespace TGL.RPG.Items.InventorySystem
         /// <summary>
         /// The item we show in inventory to represent "no item" or "default item".
         /// </summary>
-        So_InventoryItem DefaultOrNullItemSo { get; }
+        SoPickableObjectInventoryDB<,> DefaultOrNullItemSo { get; }
         /// <summary>
         /// All SOs for items that are stored in this inventory
         /// </summary>
-        List<So_InventoryItem> AllInventoryItemsSo { get; }
+        List<SoPickableObjectInventoryDB<,>> AllInventoryItemsSo { get; }
         /// <summary>
         /// Dictionary of all inventory items by their ID for quick lookup for the related SO
         /// </summary>
-        Dictionary<string, So_InventoryItem> AllInventoryItemsDict { get; } // key: id, value: item so for given id
+        Dictionary<string, SoPickableObjectInventoryDB<,>> AllInventoryItemsDict { get; } // key: id, value: item so for given id
         /// <summary>
         /// Dictionary of all inventory items with their counts, for resource availability tests
         /// </summary>
-        Dictionary<So_InventoryItem, int> AllInventoryItemsCountDict { get; } // key: item so, value: the total count of this SO, in one or more stacks
+        Dictionary<SoPickableObjectInventoryDB<,>, int> AllInventoryItemsCountDict { get; } // key: item so, value: the total count of this SO, in one or more stacks
         /// <summary>
         /// Event to inform change in inventory data. As service manages it, data change is informed by the service
         /// </summary>
@@ -39,7 +39,7 @@ namespace TGL.RPG.Items.InventorySystem
 #endregion Properties
 
 #region GenericMethods
-        void Initialize(IInventoryGridUiInfo gridObj ,int slotSize, So_InventoryItem defaultOrNullItem);
+        void Initialize(IInventoryGridUiInfo gridObj ,int slotSize, SoPickableObjectInventoryDB<,> defaultOrNullItem);
         void DeInitialize();
         void ClearInventory();
         List<IInventorySlotInfo> GetAllItemSlots();
@@ -52,12 +52,12 @@ namespace TGL.RPG.Items.InventorySystem
         /// </summary>
         /// <param name="itemSo">The item we want to know can be added</param>
         /// <returns>bool stating item can be added</returns>
-        bool CanAddItem(So_InventoryItem itemSo);
-        bool CanAddItems(So_InventoryItem itemSo, int count);
-        bool TryAddItem(So_InventoryItem itemSo);
-        bool TryAddItems(So_InventoryItem itemSo, int count);
-        bool TryRemoveItem(So_InventoryItem itemSo);
-        bool TryRemoveItems(So_InventoryItem itemSo, int count); 
+        bool CanAddItem(SoPickableObjectInventoryDB<,> itemSo);
+        bool CanAddItems(SoPickableObjectInventoryDB<,> itemSo, int count);
+        bool TryAddItem(SoPickableObjectInventoryDB<,> itemSo);
+        bool TryAddItems(SoPickableObjectInventoryDB<,> itemSo, int count);
+        bool TryRemoveItem(SoPickableObjectInventoryDB<,> itemSo);
+        bool TryRemoveItems(SoPickableObjectInventoryDB<,> itemSo, int count); 
 #endregion functionalMethods
     }
 }

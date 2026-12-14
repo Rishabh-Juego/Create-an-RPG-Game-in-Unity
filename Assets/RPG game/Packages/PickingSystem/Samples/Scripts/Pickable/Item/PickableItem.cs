@@ -8,14 +8,14 @@ using UnityEngine.Serialization;
 
 namespace TGL.RPG.Items.PickingSystem.Samples
 {
-    public class PickableItem<T> : MonoBehaviour, IPickableItem<T> where T: Enum
+    public class PickableItem<SO_ENUM, INV_ENUM> : MonoBehaviour, IPickableItem<SO_ENUM> where SO_ENUM: Enum where INV_ENUM: Enum
     {
         #region Variables
         [SerializeField] private int count = 1;
         [Header("Picking Animation Variables")]
         [SerializeField, Tooltip("The amount of distance it jumps in a single frame"), Range(0.1f, 0.9f)] private float moveStep = 0.5f;
         [SerializeField, Tooltip("The minimum distance this object gets to the target before disappearing"), Range(0.1f, 3f)] private float minCloseness = 0.2f;
-        [FormerlySerializedAs("pickableData")] [SerializeField, Tooltip("The scriptable Object that has all info about this model")] private So_InventoryItem pickableItem;
+        [FormerlySerializedAs("pickableData")] [SerializeField, Tooltip("The scriptable Object that has all info about this model")] private SoPickableObjectInventoryDB<SO_ENUM, INV_ENUM> pickableItem;
         private Coroutine _moveTowardsPicker;
         #endregion Variables
 
@@ -28,11 +28,11 @@ namespace TGL.RPG.Items.PickingSystem.Samples
         
         public GameObject GetObject() => gameObject;
         
-        public SOUniqueScriptable<T> GetObjectData() => pickableItem;
+        public SOUniqueScriptable<SO_ENUM> GetObjectData() => pickableItem;
         
         public int GetObjectCount() => count;
 
-        public void PickUp(IPicker<T> interactor)
+        public void PickUp(IPicker<SO_ENUM> interactor)
         {
             Transform target = interactor.InteractionTransform;
             _moveTowardsPicker = StartCoroutine(MoveTowardsPicker(target));
@@ -44,7 +44,7 @@ namespace TGL.RPG.Items.PickingSystem.Samples
         
         private void OnTriggerEnter(Collider other)
         {
-            if (other.TryGetComponent(out IPicker<T> picker))
+            if (other.TryGetComponent(out IPicker<SO_ENUM> picker))
             {
                 if (picker.CanPickUp)
                 {
@@ -55,7 +55,7 @@ namespace TGL.RPG.Items.PickingSystem.Samples
 
         private void OnTriggerExit(Collider other)
         {
-            if (other.TryGetComponent(out IPicker<T> picker))
+            if (other.TryGetComponent(out IPicker<SO_ENUM> picker))
             {
                 if (picker.HasItem(this))
                 {

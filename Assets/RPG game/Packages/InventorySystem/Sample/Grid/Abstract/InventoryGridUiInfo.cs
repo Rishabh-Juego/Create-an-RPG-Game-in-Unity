@@ -30,10 +30,10 @@ namespace TGL.RPG.Items.InventorySystem.Samples
             return slotDataItems;
         }
 
-        public virtual void InitializeData(int slotsCount, So_InventoryItem defaultOrNullItem)
+        public virtual void InitializeData(int slotsCount, SoPickableObjectInventoryDB<,> defaultOrNullItem)
         {
 	        totSlotsCount = slotsCount;
-	        inventorySpecificType = defaultOrNullItem.InventorySpecificType;
+	        inventorySpecificType = defaultOrNullItem.InventoryCategory;
             slotDataItems = new List<IInventorySlotInfo>(slotsCount);
             IInventorySlotInfo tempSlot;
             for(int i=0; i < slotsCount; i++)
@@ -45,7 +45,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
             }
         }
         
-        public void UpdateSlotData(int index, So_InventoryItem itemSo, int count)
+        public void UpdateSlotData(int index, SoPickableObjectInventoryDB<,> itemSo, int count)
         {
 	        if (count <= 0)
 	        {
@@ -57,7 +57,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 	        {
 		        if (slotDataItems[index].CurrentStackCount > 0)
 		        {
-			        slotDataItems[index].UpdateSlotData(count);
+			        slotDataItems[index].UpdateSlotCount(count);
 		        }
 		        else
 		        {
@@ -66,7 +66,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 	        }
 	        else
 	        {
-		        Debug.LogError($"could not {nameof(UpdateSlotData)} for item {itemSo.DisplayName} at index {index} with count {count}");
+		        Debug.LogError($"could not {nameof(UpdateSlotData)} for item {itemSo._displayName} at index {index} with count {count}");
 	        }
         }
 
@@ -95,7 +95,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 #region functionalMethods
         
 #region InventoryInfoQueries
-        public int GetTotalItemCount(So_InventoryItem itemSo)
+        public int GetTotalItemCount(SoPickableObjectInventoryDB<,> itemSo)
         {
             int totalCount = 0;
             foreach(var slot in slotDataItems)
@@ -137,7 +137,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 #endregion InventoryInfoQueries
 
 #region InventoryActionQueries
-        public bool CanStackItemInAnyExistingSlot(So_InventoryItem itemSo, int itemCount)
+        public bool CanStackItemInAnyExistingSlot(SoPickableObjectInventoryDB<,> itemSo, int itemCount)
         {
             bool canStack = false;
             foreach (var slot in slotDataItems)
@@ -151,7 +151,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
             return canStack;
         }
 
-        public bool CanStackItemInAllExistingSlots(So_InventoryItem itemSo, int itemCount)
+        public bool CanStackItemInAllExistingSlots(SoPickableObjectInventoryDB<,> itemSo, int itemCount)
         {
             bool canStack = false;
             int itemCountLeft = itemCount;
@@ -175,7 +175,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
             return canStack;
         }
         
-        public bool CanAddItemsWithinAvailableSlots(So_InventoryItem itemSo, int itemCount)
+        public bool CanAddItemsWithinAvailableSlots(SoPickableObjectInventoryDB<,> itemSo, int itemCount)
         {
             bool canAdd = false;
             int itemCountLeft = itemCount;
@@ -212,7 +212,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
             return canAdd;
         }
 
-        public bool CanRemoveItemsFromAnyExistingSlot(So_InventoryItem itemSo, int itemCount)
+        public bool CanRemoveItemsFromAnyExistingSlot(SoPickableObjectInventoryDB<,> itemSo, int itemCount)
         {
 	        bool canRemove = false;
 	        foreach (var slot in slotDataItems)
@@ -225,7 +225,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 	        }
 	        return canRemove;
         }
-        public bool CanRemoveItemsWithinAvailableSlots(So_InventoryItem itemSo, int itemCount)
+        public bool CanRemoveItemsWithinAvailableSlots(SoPickableObjectInventoryDB<,> itemSo, int itemCount)
         {
 	        int itemCountLeft = itemCount;
 	        bool canRemove = false;
@@ -251,7 +251,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 #endregion InventoryActionQueries
         
 #region InventoryActions
-        public virtual bool AddItem(So_InventoryItem itemSo)
+        public virtual bool AddItem(SoPickableObjectInventoryDB<,> itemSo)
         {
 	        bool addedInInventory = false;
 	        if (!CanAddItemsWithinAvailableSlots(itemSo, 1))
@@ -264,7 +264,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
             {
                 if(slotDataItems[index].HasItem(itemSo) && slotDataItems[index].IsStackable && !slotDataItems[index].IsFull)
                 {
-                    slotDataItems[index].UpdateSlotData(slotDataItems[index].CurrentStackCount + 1);
+                    slotDataItems[index].UpdateSlotCount(slotDataItems[index].CurrentStackCount + 1);
                     addedInInventory = true;
                     break;
                 }
@@ -290,7 +290,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
             // throw new ArgumentException($"Could not add item '{itemData.DisplayName}' to inventory of type '{inventoryType}' - no available slot found.");
         }
 
-        public virtual bool AddItems(So_InventoryItem itemSo, int origQuantity)
+        public virtual bool AddItems(SoPickableObjectInventoryDB<,> itemSo, int origQuantity)
         {
 	        int quantity = origQuantity;
 	        bool addedInInventory = false;
@@ -306,14 +306,14 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 		        {
 			        if (slotDataItems[index].CurrentStackCount + quantity <= slotDataItems[index].MaxSlotStackCount)
 			        {
-						slotDataItems[index].UpdateSlotData(slotDataItems[index].CurrentStackCount + quantity);
+						slotDataItems[index].UpdateSlotCount(slotDataItems[index].CurrentStackCount + quantity);
 						quantity = 0;
 						addedInInventory = true;
 						break;
 			        }
 			        else
 			        {
-				        slotDataItems[index].UpdateSlotData(slotDataItems[index].MaxSlotStackCount);
+				        slotDataItems[index].UpdateSlotCount(slotDataItems[index].MaxSlotStackCount);
 				        quantity -= slotDataItems[index].MaxSlotStackCount - slotDataItems[index].CurrentStackCount; // item count that got filled in already filled slot
 			        }
 		        }
@@ -329,7 +329,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 	        {
 		        if (slotDataItems[index].IsEmpty)
 		        {
-			        if (itemSo.maxItemStackCount > quantity)
+			        if (itemSo._maxItemStackCount > quantity)
 			        {
 				        slotDataItems[index].SetSlotData(itemSo, quantity);
 				        quantity = 0;
@@ -338,8 +338,8 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 			        }
 			        else
 			        {
-				        slotDataItems[index].SetSlotData(itemSo, itemSo.maxItemStackCount);
-				        quantity -= itemSo.maxItemStackCount; // item count that got filled in empty slot
+				        slotDataItems[index].SetSlotData(itemSo, itemSo._maxItemStackCount);
+				        quantity -= itemSo._maxItemStackCount; // item count that got filled in empty slot
 			        }
 		        }
 	        }
@@ -352,7 +352,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 	        return addedInInventory;
         }
 
-        public virtual bool RemoveItem(So_InventoryItem itemSo)
+        public virtual bool RemoveItem(SoPickableObjectInventoryDB<,> itemSo)
         {
 	        bool removedFromInventory = false;
 	        if (!CanRemoveItemsFromAnyExistingSlot(itemSo, 1))
@@ -370,7 +370,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 			        }
 			        else
 			        {
-				        slotDataItems[index].UpdateSlotData(slotDataItems[index].CurrentStackCount - 1);
+				        slotDataItems[index].UpdateSlotCount(slotDataItems[index].CurrentStackCount - 1);
 			        }
 			        removedFromInventory = true;
 			        break;
@@ -385,7 +385,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 	        return removedFromInventory;
         }
         
-        public virtual bool RemoveItems(So_InventoryItem itemSo, int origQuantity)
+        public virtual bool RemoveItems(SoPickableObjectInventoryDB<,> itemSo, int origQuantity)
         {
 	        int quantityLeft = origQuantity;
 	        bool removedFromInventory = false;
@@ -405,7 +405,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 			        }
 			        else if (slotDataItems[index].CurrentStackCount > quantityLeft)
 			        {
-				        slotDataItems[index].UpdateSlotData(slotDataItems[index].CurrentStackCount - quantityLeft);
+				        slotDataItems[index].UpdateSlotCount(slotDataItems[index].CurrentStackCount - quantityLeft);
 				        quantityLeft = 0;
 			        }
 			        else // both are same

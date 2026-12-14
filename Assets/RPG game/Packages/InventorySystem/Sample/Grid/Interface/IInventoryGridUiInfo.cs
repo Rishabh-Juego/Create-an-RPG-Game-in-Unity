@@ -17,8 +17,8 @@ namespace TGL.RPG.Items.InventorySystem
         
 #region GenericMethods
         List<IInventorySlotInfo> GetAllSlotsUi();
-        void InitializeData(int slotsCount, So_InventoryItem defaultOrNullItem);
-        void UpdateSlotData(int index, So_InventoryItem itemSo, int count); // should handle both 'SetSlotData' and 'UpdateSlotData' logic in IInventorySlotData
+        void InitializeData(int slotsCount, SoPickableObjectInventoryDB<,> defaultOrNullItem);
+        void UpdateSlotData(int index, SoPickableObjectInventoryDB<,> itemSo, int count); // should handle both 'SetSlotData' and 'UpdateSlotData' logic in IInventorySlotData
         void ClearInventory();
         void DeInitialize();
 #endregion GenericMethods
@@ -31,7 +31,7 @@ namespace TGL.RPG.Items.InventorySystem
         /// </summary>
         /// <param name="itemSo">The scriptable object whose data we are trying to count</param>
         /// <returns>The total count of the passed scriptable object in this inventory</returns>
-        int GetTotalItemCount(So_InventoryItem itemSo);
+        int GetTotalItemCount(SoPickableObjectInventoryDB<,> itemSo);
         
         /// <summary>
         /// Checks if there is at least one empty slot in the inventory grid.
@@ -56,7 +56,7 @@ namespace TGL.RPG.Items.InventorySystem
         /// <param name="itemSo"></param>
         /// <param name="itemCount"></param>
         /// <returns>is this stackable</returns>
-        bool CanStackItemInAnyExistingSlot(So_InventoryItem itemSo, int itemCount);
+        bool CanStackItemInAnyExistingSlot(SoPickableObjectInventoryDB<,> itemSo, int itemCount);
         
         /// <summary>
         /// Can we stack the given item in one or many of the 'used' slots in this inventory grid, without using 'empty' slots
@@ -64,7 +64,7 @@ namespace TGL.RPG.Items.InventorySystem
         /// <param name="itemSo">The item we want to stack</param>
         /// <param name="itemCount">The count of items to be added</param>
         /// <returns>is this stackable</returns>
-        bool CanStackItemInAllExistingSlots(So_InventoryItem itemSo, int itemCount);
+        bool CanStackItemInAllExistingSlots(SoPickableObjectInventoryDB<,> itemSo, int itemCount);
         
         /// <summary>
         /// Can we add the given item in 'used as well as empty slots' in this inventory grid
@@ -72,7 +72,7 @@ namespace TGL.RPG.Items.InventorySystem
         /// <param name="itemSo">The item we want to stack</param>
         /// <param name="itemCount">The count of items to be added</param>
         /// <returns>is this Add-able</returns>
-        bool CanAddItemsWithinAvailableSlots(So_InventoryItem itemSo, int itemCount);
+        bool CanAddItemsWithinAvailableSlots(SoPickableObjectInventoryDB<,> itemSo, int itemCount);
         
         /// <summary>
         /// Can we remove <paramref name="itemCount"/> <paramref name="itemSo"/> from one slot of the grid
@@ -80,7 +80,7 @@ namespace TGL.RPG.Items.InventorySystem
         /// <param name="itemSo">the item we want to remove</param>
         /// <param name="itemCount">the quantity of item to remove</param>
         /// <returns><c>true</c> if the items can be removed, false otherwise</returns>
-        bool CanRemoveItemsFromAnyExistingSlot(So_InventoryItem itemSo, int itemCount);
+        bool CanRemoveItemsFromAnyExistingSlot(SoPickableObjectInventoryDB<,> itemSo, int itemCount);
         
         /// <summary>
         /// Can we remove <paramref name="itemCount"/> <paramref name="itemSo"/> from all slots together of the grid
@@ -88,7 +88,7 @@ namespace TGL.RPG.Items.InventorySystem
         /// <param name="itemSo">the item we want to remove</param>
         /// <param name="itemCount">the quantity of item to remove</param>
         /// <returns><c>true</c> if the items can be removed, false otherwise</returns>
-        bool CanRemoveItemsWithinAvailableSlots(So_InventoryItem itemSo, int itemCount);
+        bool CanRemoveItemsWithinAvailableSlots(SoPickableObjectInventoryDB<,> itemSo, int itemCount);
 #endregion InventoryActionQueries
         
 #region InventoryActions
@@ -97,7 +97,7 @@ namespace TGL.RPG.Items.InventorySystem
         /// </summary>
         /// <param name="itemSo">The item to add</param>
         /// <exception cref="ArgumentException">Thrown when no available slot is found in the inventory of the specified type with extra space as well as no empty slot is found</exception>
-        bool AddItem(So_InventoryItem itemSo);
+        bool AddItem(SoPickableObjectInventoryDB<,> itemSo);
         
         /// <summary>
         /// Adds the given quantity of items to the inventory grid data structure.
@@ -105,14 +105,14 @@ namespace TGL.RPG.Items.InventorySystem
         /// <param name="itemSo">The item to add</param>
         /// <param name="quantity">The quantity / count of the items to be added</param>
         /// <exception cref="ArgumentException">Thrown when the item in the given quantity cannot be added to the grid</exception>
-        bool AddItems(So_InventoryItem itemSo, int quantity);
+        bool AddItems(SoPickableObjectInventoryDB<,> itemSo, int quantity);
 
         /// <summary>
         /// Remove one <paramref name="itemSo"/> from the grid
         /// </summary>
         /// <param name="itemSo">the item to remove</param>
         /// <returns><c>true</c> if the item was successfully removed, false otherwise</returns>
-        bool RemoveItem(So_InventoryItem itemSo);
+        bool RemoveItem(SoPickableObjectInventoryDB<,> itemSo);
         
         /// <summary>
         /// Remove <paramref name="quantity"/> <paramref name="itemSo"/> from the grid
@@ -120,7 +120,7 @@ namespace TGL.RPG.Items.InventorySystem
         /// <param name="itemSo">the item to remove</param>
         /// <param name="quantity">the quantity of the item to remove</param>
         /// <returns><c>true</c> if the items were successfully removed, false otherwise</returns>
-        bool RemoveItems(So_InventoryItem itemSo, int quantity);
+        bool RemoveItems(SoPickableObjectInventoryDB<,> itemSo, int quantity);
 #endregion InventoryActions
         
 #endregion functionalMethods

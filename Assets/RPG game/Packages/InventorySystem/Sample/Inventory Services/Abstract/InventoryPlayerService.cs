@@ -11,36 +11,36 @@ namespace TGL.RPG.Items.InventorySystem.Samples
     {
 #region Variables
         protected IInventoryGridUiInfo gridUiInfo;
-        protected So_InventoryItem _defaultOrNullItemSo;
-        protected List<So_InventoryItem> _allInventoryItemsSo;
-        protected Dictionary<string, So_InventoryItem> inventoryItemsDict = new Dictionary<string, So_InventoryItem>(); // TODO: Need to update the list when we add slots or update slots
+        protected SoPickableObjectInventoryDB<,> _defaultOrNullItemSo;
+        protected List<SoPickableObjectInventoryDB<,>> _allInventoryItemsSo;
+        protected Dictionary<string, SoPickableObjectInventoryDB<,>> inventoryItemsDict = new Dictionary<string, SoPickableObjectInventoryDB<,>>(); // TODO: Need to update the list when we add slots or update slots
         protected bool _initialized;
 #endregion  Variables
 
 #region Properties
         public IInventoryGridUiInfo InventoryInfo => gridUiInfo;
-        public So_InventoryItem DefaultOrNullItemSo => _defaultOrNullItemSo;
-        public List<So_InventoryItem> AllInventoryItemsSo => _allInventoryItemsSo;
-        public Dictionary<string, So_InventoryItem> AllInventoryItemsDict => inventoryItemsDict; // TODO: Need to update the list when we add slots or update slots
-        public Dictionary<So_InventoryItem, int> AllInventoryItemsCountDict => AllInventoryItemsSo.Distinct().ToDictionary(x => x, x => gridUiInfo.GetTotalItemCount(x));
+        public SoPickableObjectInventoryDB<,> DefaultOrNullItemSo => _defaultOrNullItemSo;
+        public List<SoPickableObjectInventoryDB<,>> AllInventoryItemsSo => _allInventoryItemsSo;
+        public Dictionary<string, SoPickableObjectInventoryDB<,>> AllInventoryItemsDict => inventoryItemsDict; // TODO: Need to update the list when we add slots or update slots
+        public Dictionary<SoPickableObjectInventoryDB<,>, int> AllInventoryItemsCountDict => AllInventoryItemsSo.Distinct().ToDictionary(x => x, x => gridUiInfo.GetTotalItemCount(x));
         public event Action<IInventoryGridUiInfo> OnInventoryDataChanged;
         public abstract InventoryType InventorySpecificType { get; }
 
         #endregion Properties
 
 #region GenericMethods
-        public void Initialize(IInventoryGridUiInfo gridObj, int slotSize, So_InventoryItem defaultOrNullItem)
+        public void Initialize(IInventoryGridUiInfo gridObj, int slotSize, SoPickableObjectInventoryDB<,> defaultOrNullItem)
         {
             gridUiInfo = gridObj; // gridData = Activator.CreateInstance<IInventoryGridData>();
-            if (defaultOrNullItem.InventorySpecificType != InventorySpecificType)
+            if (defaultOrNullItem.InventoryCategory != InventorySpecificType)
             {
-	            UnityEngine.Debug.LogError($"Cannot initialize inventory of type {InventorySpecificType} as the default item is of {defaultOrNullItem.InventorySpecificType} Type.");
+	            UnityEngine.Debug.LogError($"Cannot initialize inventory of type {InventorySpecificType} as the default item is of {defaultOrNullItem.InventoryCategory} Type.");
 	            return;
             }
             gridUiInfo.InitializeData(slotSize, defaultOrNullItem);
             _defaultOrNullItemSo = defaultOrNullItem;
-            _allInventoryItemsSo = new List<So_InventoryItem>();
-            inventoryItemsDict = new Dictionary<string, So_InventoryItem>();
+            _allInventoryItemsSo = new List<SoPickableObjectInventoryDB<,>>();
+            inventoryItemsDict = new Dictionary<string, SoPickableObjectInventoryDB<,>>();
             
             OnInventoryDataChanged?.Invoke(InventoryInfo);// initialize player service
             _initialized = true;
@@ -78,7 +78,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 #endregion GenericMethods
 
 #region functionalMethods
-        public bool CanAddItem(So_InventoryItem itemSo)
+        public bool CanAddItem(SoPickableObjectInventoryDB<,> itemSo)
         {
             if (!_initialized)
             {
@@ -107,7 +107,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
             return false;
         }
 
-        public bool CanAddItems(So_InventoryItem itemSo, int count)
+        public bool CanAddItems(SoPickableObjectInventoryDB<,> itemSo, int count)
         {
             if (!_initialized)
             {
@@ -137,7 +137,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
             return false;
         }
 
-        public bool TryAddItem(So_InventoryItem itemSo)
+        public bool TryAddItem(SoPickableObjectInventoryDB<,> itemSo)
         {
             if (!CanAddItem(itemSo))
             {
@@ -152,7 +152,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
             return added;
         }
 
-        public bool TryAddItems(So_InventoryItem itemSo, int count)
+        public bool TryAddItems(SoPickableObjectInventoryDB<,> itemSo, int count)
         {
 	        if (!CanAddItems(itemSo, count))
 	        {
@@ -166,7 +166,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 	        return added;
         }
 
-        public bool TryRemoveItem(So_InventoryItem itemSo)
+        public bool TryRemoveItem(SoPickableObjectInventoryDB<,> itemSo)
         {
 	        if (!_initialized)
 	        {
@@ -194,7 +194,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 	        return removed;
         }
 
-        public bool TryRemoveItems(So_InventoryItem itemSo, int count)
+        public bool TryRemoveItems(SoPickableObjectInventoryDB<,> itemSo, int count)
         {
 	        if (!_initialized)
 	        {
@@ -222,7 +222,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 	        return removed;
         }
 
-        protected bool AggregateInventorySlotsForOneItem(So_InventoryItem itemSo)
+        protected bool AggregateInventorySlotsForOneItem(SoPickableObjectInventoryDB<,> itemSo)
         {
 	        if (!_initialized)
 	        {
@@ -238,7 +238,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 
 	        if (!itemSo.Stackable)
 	        {
-		        UnityEngine.Debug.LogError($"Cannot aggregate non-stackable item({itemSo.DisplayName}) from inventory of type {InventorySpecificType}.");
+		        UnityEngine.Debug.LogError($"Cannot aggregate non-stackable item({itemSo._displayName}) from inventory of type {InventorySpecificType}.");
 		        return false;
 	        }
 	        
@@ -248,7 +248,7 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 	        int numberOfSlotsBeingUsed = allSlotsWithItem.Count();
 	        
 	        // calculate how many slots are needed to store all actual items
-	        int countOfSlotsNeeded = (int)Math.Ceiling((double)totalItemCount / itemSo.maxItemStackCount);
+	        int countOfSlotsNeeded = (int)Math.Ceiling((double)totalItemCount / itemSo._maxItemStackCount);
             
 	        // calculate extra slots being used, if any
 	        int extraSlotsBeingUsed = numberOfSlotsBeingUsed - countOfSlotsNeeded;
@@ -261,14 +261,14 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 	        {
 		        for (int i = 0; i < countOfSlotsNeeded; i++)
 		        {
-			        itemsToAddInThisSlot = Math.Min(itemSo.maxItemStackCount, totalItemCount - itemsAdded);
+			        itemsToAddInThisSlot = Math.Min(itemSo._maxItemStackCount, totalItemCount - itemsAdded);
 
 			        if (itemsToAddInThisSlot == 0 && itemsAdded == totalItemCount)
 			        {
 				        return true;
 			        }
 
-			        if (allSlotsWithItem[i].UpdateSlotData(itemsToAddInThisSlot))
+			        if (allSlotsWithItem[i].UpdateSlotCount(itemsToAddInThisSlot))
 			        {
 				        itemsAdded += itemsToAddInThisSlot;
 			        }
@@ -293,14 +293,14 @@ namespace TGL.RPG.Items.InventorySystem.Samples
 		        // re-distribute items in the needed slots
 		        for (int i = 0; i < countOfSlotsNeeded; i++)
 		        {
-			        itemsToAddInThisSlot = Math.Min(itemSo.maxItemStackCount, totalItemCount - itemsAdded);
+			        itemsToAddInThisSlot = Math.Min(itemSo._maxItemStackCount, totalItemCount - itemsAdded);
 
 			        if (itemsToAddInThisSlot == 0 && itemsAdded == totalItemCount)
 			        {
 				        return true;
 			        }
 			        
-			        if (allSlotsWithItem[i].UpdateSlotData(itemsToAddInThisSlot))
+			        if (allSlotsWithItem[i].UpdateSlotCount(itemsToAddInThisSlot))
 			        {
 				        itemsAdded += itemsToAddInThisSlot;
 			        }
