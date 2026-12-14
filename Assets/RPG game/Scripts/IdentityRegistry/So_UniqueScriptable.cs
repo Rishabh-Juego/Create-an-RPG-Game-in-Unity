@@ -7,10 +7,10 @@ namespace TGL.RPG.IdentityRegistry
     {
         [Space(10), Header("Implement UniqueId"), Space(5)]
         [SerializeField]protected string id;
-        [FormerlySerializedAs("itemType")] [SerializeField] protected GameObjectType gameObjectType = GameObjectType.Undefined;
+        [FormerlySerializedAs("itemType")] [SerializeField] protected ScriptableObjectCategory sObjectType = ScriptableObjectCategory.Undefined;
 
 
         public string UniqueID => id;
-        public virtual GameObjectType ObjectType => gameObjectType;
+        public virtual ScriptableObjectCategory ObjectType => sObjectType;
     }
 }

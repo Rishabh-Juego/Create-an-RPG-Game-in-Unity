@@ -9,7 +9,7 @@ namespace TGL.RPG.CommandPattern.Samples
     /// </summary>
     public abstract record InventoryCommandDataBase
     {
-        public GameObjectType gameObjectType = GameObjectType.Inventory;
+        public ScriptableObjectCategory sObjectType = ScriptableObjectCategory.Inventory;
         public InventoryType InventorySpecificType { get; set; } // Mutable property
     }
 }

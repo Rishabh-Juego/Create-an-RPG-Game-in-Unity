@@ -15,11 +15,15 @@ namespace TGL.RPG.Items.InventorySystem.Data
         // inventoryType
         private void OnValidate()
         {
-            ItemRegistry.CheckIsDuplicate(this);
-            if (gameObjectType != GameObjectType.Inventory)
+	        if (ItemRegistry.CheckIsDuplicate(this))
+	        {
+		        Debug.LogError($"Rename the ID of this object", this);
+		        return;
+	        }
+            if (sObjectType != ScriptableObjectCategory.Inventory)
             {
-                Debug.Log($"Any ScriptableObject that inherits from {nameof(So_InventoryItem)} must have its {nameof(ObjectType)} set to {nameof(GameObjectType.Inventory)}. fix the issue on {name}.", this);
-                gameObjectType = GameObjectType.Inventory;
+                Debug.Log($"Any ScriptableObject that inherits from {nameof(So_InventoryItem)} must have its {nameof(ObjectType)} set to {nameof(ScriptableObjectCategory.Inventory)}. fix the issue on {name}.", this);
+                sObjectType = ScriptableObjectCategory.Inventory;
             }
 
             if (inventorySpecificType != InventoryType.Magic)

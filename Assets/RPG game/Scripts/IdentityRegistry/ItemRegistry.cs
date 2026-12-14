@@ -24,7 +24,7 @@ namespace TGL.RPG.IdentityRegistry
                 if (otherItem.UniqueID == item.UniqueID)
                 {
                     Debug.LogError($"[ID CONFLICT] Found another item with id {otherItem.UniqueID}", otherItem);
-                    Debug.LogError($"[ID CONFLICT] The ID '{item.UniqueID}' is already used by {otherItem.name}! Please use a unique ID.", item);
+                    Debug.LogError($"[ID CONFLICT] The ID '{item.UniqueID}' is already used by {otherItem.name}! Please use a unique ID for the current item.", item);
                     return true;
                 }
             }

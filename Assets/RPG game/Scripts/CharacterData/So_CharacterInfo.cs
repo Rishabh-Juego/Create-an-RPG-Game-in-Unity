@@ -27,7 +27,11 @@ namespace TGL.RPG.Data.Character
 
         private void OnValidate()
         {
-            ItemRegistry.CheckIsDuplicate(this);
+	        if (ItemRegistry.CheckIsDuplicate(this))
+	        {
+		        Debug.LogError($"Rename the ID of this object", this);
+		        return;
+	        }
         }
     }
 }

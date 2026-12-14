@@ -5,6 +5,6 @@ namespace TGL.RPG.IdentityRegistry
     public interface IUniqueId
     {
         public string UniqueID { get; }
-        public GameObjectType ObjectType { get; }
+        public ScriptableObjectCategory ObjectType { get; }
     }
 }
