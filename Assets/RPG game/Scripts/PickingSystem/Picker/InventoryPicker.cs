@@ -9,7 +9,7 @@ namespace TGL.RPG.Items.PickingSystem
 {
 	public class InventoryPicker : ItemPicker<ScriptableObjectCategory, InventoryType>
 	{
-		protected virtual bool PickItem(IPickable<ScriptableObjectCategory> item)
+		protected override bool PickItem(IPickable<ScriptableObjectCategory> item)
 		{
 			if(item.GetObjectData() is not SoPickableObjectInventoryDB<ScriptableObjectCategory, InventoryType> inventoryData)
 			{
